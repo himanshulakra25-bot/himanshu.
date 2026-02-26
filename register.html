@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register as Donor - Blood Donor Finder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <span style="font-size: 2rem;">🩸</span> Blood Donor Finder
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="register.html">Register</a></li>
+            <li><a href="find.html">Find Donor</a></li>
+            <li><a href="emergency.html">Emergency</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <button onclick="toggleTheme()" class="btn btn-secondary" style="padding: 0.5rem 1rem;">🌓</button>
+    </nav>
+
+    <main style="padding: 4rem 2rem;">
+        <div class="form-container">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary-color);">Become a Life Saver</h2>
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" class="form-control" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" class="form-control" placeholder="Enter your contact number" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="Enter your email address" required>
+                </div>
+                <div class="form-group">
+                    <label for="bloodGroup">Blood Group</label>
+                    <select id="bloodGroup" class="form-control" required>
+                        <option value="">Select Blood Group</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="lastDonation">Last Donation Date (Optional)</label>
+                    <input type="date" id="lastDonation" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="city">City / Location</label>
+                    <input type="text" id="city" class="form-control" placeholder="Enter your city" required>
+                </div>
+                <div class="form-group">
+                    <label for="availability">Availability</label>
+                    <select id="availability" class="form-control" required>
+                        <option value="Available">Available</option>
+                        <option value="Recovering">Recovering</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Register as Donor</button>
+            </form>
+        </div>
+    </main>
+
+    <footer
+        style="padding: 2rem; text-align: center; background: var(--card-bg); border-top: 1px solid var(--border-color);">
+        <p>&copy; 2026 Blood Donor Finder. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('registrationForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const lastDonation = document.getElementById('lastDonation').value;
+            let status = 'Available';
+            let nextAvailableDate = '';
+
+            if (lastDonation) {
+                nextAvailableDate = calculateNextAvailable(lastDonation);
+                if (new Date() < new Date(nextAvailableDate)) {
+                    status = 'Recovering';
+                }
+            }
+
+            const donor = {
+                id: Date.now(),
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                bloodGroup: document.getElementById('bloodGroup').value,
+                city: document.getElementById('city').value,
+                lastDonationDate: lastDonation || '',
+                nextAvailableDate: nextAvailableDate,
+                status: status,
+                history: lastDonation ? [{ date: lastDonation, action: 'Registered with last donation' }] : []
+            };
+
+            const donors = getDonors();
+            donors.push(donor);
+            updateDonors(donors);
+
+            showNotification('Donor Registered Successfully!');
+            this.reset();
+            setTimeout(() => window.location.href = 'index.html', 1500);
+        });
+    </script>
+</body>
+
+</html>

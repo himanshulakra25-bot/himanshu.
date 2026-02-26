@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Request - Blood Donor Finder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <span style="font-size: 2rem;">🩸</span> Blood Donor Finder
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="register.html">Register</a></li>
+            <li><a href="find.html">Find Donor</a></li>
+            <li><a href="emergency.html">Emergency</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <button onclick="toggleTheme()" class="btn btn-secondary" style="padding: 0.5rem 1rem;">🌓</button>
+    </nav>
+
+    <main style="padding: 2rem; max-width: 1200px; margin: 0 auto;">
+        <div class="dashboard-grid">
+            <!-- Form Section -->
+            <div class="form-container" style="margin: 0;">
+                <h2 style="color: var(--primary-color); margin-bottom: 2rem;">Post Emergency Request</h2>
+                <form id="emergencyForm">
+                    <div class="form-group">
+                        <label for="patientName">Patient Name</label>
+                        <input type="text" id="patientName" class="form-control" placeholder="Enter patient name"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bloodNeeded">Blood Group Needed</label>
+                        <select id="bloodNeeded" class="form-control" required>
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="B+">B+</option>
+                            <option value="O+">O+</option>
+                            <option value="AB+">AB+</option>
+                            <option value="A-">A-</option>
+                            <option value="B-">B-</option>
+                            <option value="O-">O-</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="hospital">Hospital Name</label>
+                        <input type="text" id="hospital" class="form-control" placeholder="Hospital name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">City</label>
+                        <input type="text" id="location" class="form-control" placeholder="Hospital city" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactNumber">Contact Number</label>
+                        <input type="tel" id="contactNumber" class="form-control" placeholder="Emergency contact number"
+                            required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">Post
+                        Request</button>
+                </form>
+            </div>
+
+            <!-- List Section -->
+            <div>
+                <h2 style="color: var(--primary-color); margin-bottom: 2rem;">Active Emergency Requests</h2>
+                <div id="emergencyList" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <!-- Cards will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer
+        style="padding: 2rem; text-align: center; background: var(--card-bg); border-top: 1px solid var(--border-color);">
+        <p>&copy; 2026 Blood Donor Finder. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('emergencyForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const request = {
+                id: Date.now(),
+                patientName: document.getElementById('patientName').value,
+                bloodNeeded: document.getElementById('bloodNeeded').value,
+                hospital: document.getElementById('hospital').value,
+                location: document.getElementById('location').value,
+                contact: document.getElementById('contactNumber').value,
+                timestamp: new Date().toISOString()
+            };
+            saveRequest(request);
+            this.reset();
+            loadRequests();
+        });
+
+        function loadRequests() {
+            const reqs = getRequests();
+            const container = document.getElementById('emergencyList');
+            container.innerHTML = '';
+
+            if (reqs.length === 0) {
+                container.innerHTML = '<p>No active emergency requests found.</p>';
+                return;
+            }
+
+            reqs.reverse().forEach(req => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.borderLeftColor = 'var(--accent-color)';
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between;">
+                        <h3>${req.bloodNeeded} Required</h3>
+                        <small>${new Date(req.timestamp).toLocaleDateString()}</small>
+                    </div>
+                    <p><strong>Patient:</strong> ${req.patientName}</p>
+                    <p><strong>Hospital:</strong> ${req.hospital} (${req.location})</p>
+                    <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+                        <a href="tel:${req.contact}" class="btn btn-primary" style="flex: 1; text-align:center;">Call Now</a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.onload = loadRequests;
+    </script>
+</body>
+
+</html>

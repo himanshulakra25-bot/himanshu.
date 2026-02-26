@@ -1,0 +1,106 @@
+c
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Donor Finder - Home</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <span style="font-size: 2rem;">🩸</span> Blood Donor Finder
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="register.html">Register</a></li>
+            <li><a href="find.html">Find Donor</a></li>
+            <li><a href="emergency.html">Emergency</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <button onclick="toggleTheme()" class="btn btn-secondary" style="padding: 0.5rem 1rem;">🌓</button>
+    </nav>
+
+    <header class="hero">
+        <h1>Save Lives by Donating Blood</h1>
+        <p>A smart platform to connect donors and seekers. Join our mission!</p>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <a href="find.html" class="btn btn-secondary">Find Donor</a>
+            <a href="register.html" class="btn btn-primary">Register Now</a>
+        </div>
+    </header>
+
+    <main style="padding: 4rem 2rem; max-width: 1200px; margin: 0 auto;">
+        <!-- Statistics -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h4 id="totalDonors">0</h4>
+                <p>Total Donors</p>
+            </div>
+            <div class="stat-card">
+                <h4 id="availableDonors">0</h4>
+                <p>Available Now</p>
+            </div>
+            <div class="stat-card">
+                <h4 id="recoveringDonors">0</h4>
+                <p>Recovering</p>
+            </div>
+            <div class="stat-card">
+                <h4 id="emergencyReqs">0</h4>
+                <p>Emergency Requests</p>
+            </div>
+        </section>
+
+        <!-- Emergency Section -->
+        <section id="emergencyListSection" style="margin-top: 4rem;">
+            <h2 style="text-align: center; color: var(--primary-color); margin-bottom: 2rem;">Active Emergency Requests
+            </h2>
+            <div id="emergencyList" class="card-grid">
+                <!-- Request cards here -->
+            </div>
+        </section>
+    </main>
+
+    <footer
+        style="padding: 2rem; text-align: center; background: var(--card-bg); border-top: 1px solid var(--border-color);">
+        <p>&copy; 2026 Blood Donor Finder. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const donors = JSON.parse(localStorage.getItem('donors')) || [];
+            const reqs = JSON.parse(localStorage.getItem('emergencyRequests')) || [];
+
+            document.getElementById('totalDonors').innerText = donors.length;
+            document.getElementById('availableDonors').innerText = donors.filter(d => d.status === 'Available').length;
+            document.getElementById('recoveringDonors').innerText = donors.filter(d => d.status === 'Recovering').length;
+            document.getElementById('emergencyReqs').innerText = reqs.length;
+
+            const list = document.getElementById('emergencyList');
+            if (reqs.length === 0) {
+                list.innerHTML = '<p style="text-align:center; width: 100%;">No active emergency requests.</p>';
+            } else {
+                reqs.slice(0, 3).forEach(req => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.style.borderLeftColor = 'var(--accent-color)';
+                    card.innerHTML = `
+                        <h3>${req.bloodNeeded} Needed</h3>
+                        <p><strong>Patient:</strong> ${req.patientName}</p>
+                        <p><strong>Hospital:</strong> ${req.hospital}</p>
+                        <p><strong>Location:</strong> ${req.location}</p>
+                        <a href="tel:${req.contact}" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">Call Now</a>
+                    `;
+                    list.appendChild(card);
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

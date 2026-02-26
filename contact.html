@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Blood Donor Finder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <span style="font-size: 2rem;">🩸</span> Blood Donor Finder
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="register.html">Register</a></li>
+            <li><a href="find.html">Find Donor</a></li>
+            <li><a href="emergency.html">Emergency</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <button onclick="toggleTheme()" class="btn btn-secondary" style="padding: 0.5rem 1rem;">🌓</button>
+    </nav>
+
+    <main style="padding: 4rem 2rem; max-width: 1000px; margin: 0 auto;">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary-color);">Get In Touch</h2>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem;">
+            <!-- Contact Info -->
+            <div>
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3>Emergency Helpline</h3>
+                    <p style="font-size: 1.5rem; color: var(--primary-color); font-weight: 700; margin: 1rem 0;">+1
+                        (800) BLOOD-HELP</p>
+                    <p>Available 24/7 for urgent blood requirements.</p>
+                </div>
+                <div class="card">
+                    <h3>Office Address</h3>
+                    <p>123 Life Saver Way,<br>Donor City, DC 45678</p>
+                    <div style="margin-top: 1rem;">
+                        <p><strong>Email:</strong> support@blooddonorfinder.com</p>
+                        <p><strong>Hours:</strong> Mon - Fri, 9am - 6pm</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="form-container" style="margin: 0;">
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="contactName">Name</label>
+                        <input type="text" id="contactName" class="form-control" placeholder="Your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactEmail">Email</label>
+                        <input type="email" id="contactEmail" class="form-control" placeholder="Your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" class="form-control" rows="5" placeholder="How can we help you?"
+                            required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer
+        style="padding: 2rem; text-align: center; background: var(--card-bg); border-top: 1px solid var(--border-color);">
+        <p>&copy; 2026 Blood Donor Finder. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        if (document.getElementById('contactForm')) {
+            document.getElementById('contactForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                alert('Thank you for contacting us! We will get back to you shortly.');
+                this.reset();
+            });
+        }
+    </script>
+</body>
+
+</html>

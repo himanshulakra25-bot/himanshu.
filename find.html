@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Donor - Blood Donor Finder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <span style="font-size: 2rem;">🩸</span> Blood Donor Finder
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="register.html">Register</a></li>
+            <li><a href="find.html">Find Donor</a></li>
+            <li><a href="emergency.html">Emergency</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <button onclick="toggleTheme()" class="btn btn-secondary" style="padding: 0.5rem 1rem;">🌓</button>
+    </nav>
+
+    <main style="padding: 2rem;">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary-color);">Find Blood Donors</h2>
+
+        <!-- Filters -->
+        <div class="form-container"
+            style="max-width: 900px; display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
+                <label for="filterBloodGroup">Blood Group</label>
+                <select id="filterBloodGroup" class="form-control">
+                    <option value="">All Groups</option>
+                    <option value="A+">A+</option>
+                    <option value="B+">B+</option>
+                    <option value="O+">O+</option>
+                    <option value="AB+">AB+</option>
+                    <option value="A-">A-</option>
+                    <option value="B-">B-</option>
+                    <option value="O-">O-</option>
+                    <option value="AB-">AB-</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
+                <label for="filterLocation">Location</label>
+                <input type="text" id="filterLocation" class="form-control" placeholder="City name">
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
+                <label for="filterStatus">Status</label>
+                <select id="filterStatus" class="form-control">
+                    <option value="">All Status</option>
+                    <option value="Available">Available</option>
+                    <option value="Recovering">Recovering</option>
+                </select>
+            </div>
+            <button id="searchBtn" class="btn btn-primary">Search</button>
+        </div>
+
+        <div id="donorList" class="card-grid"></div>
+        <div id="noResults" style="display: none; text-align: center; padding: 3rem;">
+            <h3>No donors found matching your search.</h3>
+        </div>
+    </main>
+
+    <footer
+        style="padding: 2rem; text-align: center; background: var(--card-bg); border-top: 1px solid var(--border-color);">
+        <p>&copy; 2026 Blood Donor Finder. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        function displayDonors(filters = {}) {
+            const donors = getDonors();
+            const container = document.getElementById('donorList');
+            const noResults = document.getElementById('noResults');
+            container.innerHTML = '';
+
+            const filteredDonors = donors.filter(donor => {
+                const matchBlood = !filters.bloodGroup || donor.bloodGroup === filters.bloodGroup;
+                const matchLocation = !filters.location || donor.city.toLowerCase().includes(filters.location.toLowerCase());
+                const matchStatus = !filters.status || donor.status === filters.status;
+                return matchBlood && matchLocation && matchStatus;
+            });
+
+            if (filteredDonors.length === 0) {
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+            filteredDonors.forEach(donor => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <h3>${donor.name}</h3>
+                        <span class="badge ${donor.status === 'Available' ? 'badge-available' : 'badge-recovering'}">
+                            ${donor.status}
+                        </span>
+                    </div>
+                    <p><strong>Blood Group:</strong> <span style="color: var(--primary-color);">${donor.bloodGroup}</span></p>
+                    <p><strong>Location:</strong> ${donor.city}</p>
+                    <p><strong>Phone:</strong> ${donor.phone}</p>
+                    <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--border-color);">
+                    <p style="font-size: 0.85rem;"><strong>Last Donation:</strong> ${donor.lastDonationDate || 'N/A'}</p>
+                    <p style="font-size: 0.85rem;"><strong>Next Available:</strong> ${donor.nextAvailableDate ? donor.nextAvailableDate.split('T')[0] : 'Now'}</p>
+                    
+                    <div style="margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <a href="tel:${donor.phone}" class="btn btn-primary" style="text-align:center; padding: 0.5rem;">Call</a>
+                        <button onclick="toggleChat(${donor.id})" class="btn btn-secondary" style="padding: 0.5rem;">Chat</button>
+                        <button onclick="markAsDonated(${donor.id})" class="btn btn-secondary" style="grid-column: span 2; font-size: 0.9rem;" ${donor.status === 'Recovering' ? 'disabled' : ''}>
+                            Mark as Donated
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            displayDonors({
+                bloodGroup: document.getElementById('filterBloodGroup').value,
+                location: document.getElementById('filterLocation').value,
+                status: document.getElementById('filterStatus').value
+            });
+        });
+
+        window.onload = () => displayDonors();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard - Blood Donor Finder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <span style="font-size: 2rem;">🩸</span> Blood Donor Finder
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="register.html">Register</a></li>
+            <li><a href="find.html">Find Donor</a></li>
+            <li><a href="emergency.html">Emergency</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <button onclick="toggleTheme()" class="btn btn-secondary" style="padding: 0.5rem 1rem;">🌓</button>
+    </nav>
+
+    <main style="padding: 2rem; max-width: 1200px; margin: 0 auto;">
+        <h2 style="margin-bottom: 2rem; color: var(--primary-color);">Donor Dashboard</h2>
+
+        <div class="dashboard-grid">
+            <!-- Profile Selector (Simulated) -->
+            <div class="card">
+                <h3>Select Profile</h3>
+                <p style="margin-bottom: 1rem; font-size: 0.9rem;">Select a donor to view their dashboard (simulated
+                    login).</p>
+                <select id="profileSelect" class="form-control" onchange="loadDashboard()">
+                    <option value="">Choose Donor...</option>
+                </select>
+                <div id="quickStats" style="margin-top: 2rem; display: none;">
+                    <hr>
+                    <p><strong>Total Donors:</strong> <span id="statTotal">0</span></p>
+                    <p><strong>Your Donations:</strong> <span id="statDonations">0</span></p>
+                </div>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div id="dashboardContent" style="display: none;">
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2 id="donorName">Name</h2>
+                        <span id="donorStatus" class="badge">Status</span>
+                    </div>
+                    <p id="donorBlood"
+                        style="font-size: 1.2rem; color: var(--primary-color); font-weight: 700; margin-bottom: 1rem;">
+                        Group</p>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="stat-card" style="padding: 1rem;">
+                            <p style="font-size: 0.8rem;">Last Donation</p>
+                            <h4 id="lastDate" style="font-size: 1.2rem;">-</h4>
+                        </div>
+                        <div class="stat-card" style="padding: 1rem;">
+                            <p style="font-size: 0.8rem;">Next Available</p>
+                            <h4 id="nextDate" style="font-size: 1.2rem;">-</h4>
+                        </div>
+                    </div>
+
+                    <button id="actionBtn" onclick="handleDashboardDonation()" class="btn btn-primary"
+                        style="width: 100%; margin-top: 1.5rem;">Mark as Donated Today</button>
+                </div>
+
+                <div class="card">
+                    <h3>Donation History</h3>
+                    <div id="historyList" style="margin-top: 1rem;">
+                        <!-- History items -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="noProfile" style="text-align: center; padding: 4rem;">
+                <p>Please select a profile to view the donor dashboard.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer
+        style="padding: 2rem; text-align: center; background: var(--card-bg); border-top: 1px solid var(--border-color);">
+        <p>&copy; 2026 Blood Donor Finder. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let currentDonor = null;
+
+        function loadDashboard() {
+            const donorId = parseInt(document.getElementById('profileSelect').value);
+            const donors = getDonors();
+            currentDonor = donors.find(d => d.id === donorId);
+
+            if (!currentDonor) {
+                document.getElementById('dashboardContent').style.display = 'none';
+                document.getElementById('noProfile').style.display = 'block';
+                document.getElementById('quickStats').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('dashboardContent').style.display = 'block';
+            document.getElementById('noProfile').style.display = 'none';
+            document.getElementById('quickStats').style.display = 'block';
+
+            // Fill Info
+            document.getElementById('donorName').innerText = currentDonor.name;
+            document.getElementById('donorBlood').innerText = currentDonor.bloodGroup;
+            document.getElementById('donorStatus').innerText = currentDonor.status;
+            document.getElementById('donorStatus').className = `badge ${currentDonor.status === 'Available' ? 'badge-available' : 'badge-recovering'}`;
+
+            document.getElementById('lastDate').innerText = currentDonor.lastDonationDate || 'N/A';
+            document.getElementById('nextDate').innerText = currentDonor.nextAvailableDate ? currentDonor.nextAvailableDate.split('T')[0] : 'Now';
+
+            const btn = document.getElementById('actionBtn');
+            if (currentDonor.status === 'Recovering') {
+                btn.disabled = true;
+                btn.innerText = 'Inside Recovery Period';
+                btn.style.opacity = '0.6';
+            } else {
+                btn.disabled = false;
+                btn.innerText = 'Mark as Donated Today';
+                btn.style.opacity = '1';
+            }
+
+            // Stats
+            document.getElementById('statTotal').innerText = donors.length;
+            document.getElementById('statDonations').innerText = (currentDonor.history || []).length;
+
+            // History
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            if (!currentDonor.history || currentDonor.history.length === 0) {
+                historyList.innerHTML = '<p>No donation history recorded yet.</p>';
+            } else {
+                [...currentDonor.history].reverse().forEach(h => {
+                    const item = document.createElement('div');
+                    item.style.padding = '10px';
+                    item.style.borderBottom = '1px solid var(--border-color)';
+                    item.innerHTML = `<strong>${h.date.split('T')[0]}</strong>: ${h.action}`;
+                    historyList.appendChild(item);
+                });
+            }
+        }
+
+        function handleDashboardDonation() {
+            if (currentDonor) {
+                markAsDonated(currentDonor.id);
+                // The page will reload via markAsDonated function
+            }
+        }
+
+        window.onload = () => {
+            const donors = getDonors();
+            const select = document.getElementById('profileSelect');
+            donors.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.id;
+                opt.innerText = `${d.name} (${d.bloodGroup})`;
+                select.appendChild(opt);
+            });
+        };
+    </script>
+</body>
+
+</html>
